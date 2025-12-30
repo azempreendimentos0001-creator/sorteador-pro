@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteador de Números Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .login-header, .signup-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .login-header h1, .signup-header h1 {
+            font-size: 1.8em;
+            margin-bottom: 8px;
+        }
+
+        .login-icon, .signup-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .login-body, .signup-body {
+            padding: 25px 20px 30px 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 12px 12px 38px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #999;
+            font-size: 1.1em;
+            user-select: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 5px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .link-text {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 15px;
+        }
+
+        .link-text a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .link-text a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message, .success-message {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.85em;
+            display: none;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            border-left: 4px solid #c33;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #3c3;
+            border-left: 4px solid #3c3;
+        }
+
+        .password-strength {
+            margin-top: 6px;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s;
+            border-radius: 2px;
+        }
+
+        .strength-weak { width: 33%; background: #ff4444; }
+        .strength-medium { width: 66%; background: #ffaa00; }
+        .strength-strong { width: 100%; background: #00cc66; }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+            font-size: 0.9em;
+        }
+
+        .user-name {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .logout-btn {
+            padding: 6px 12px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            font-size: 0.85em;
+        }
+
+        .tab.active {
+            color: #667eea;
+            background: white;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            padding: 20px 15px 25px 15px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { color: #667eea; text-align: center; margin-bottom: 10px; font-size: 1.6em; }
+        h2 { color: #555; text-align: center; font-size: 0.9em; font-weight: normal; margin-bottom: 18px; }
+
+        .options-title { color: #667eea; font-weight: bold; margin-bottom: 8px; font-size: 0.9em; }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .option-btn {
+            padding: 8px;
+            border: 2px solid #667eea;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #667eea;
+            font-weight: bold;
+            transition: 0.3s;
+            font-size: 0.8em;
+        }
+
+        .option-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .custom-range {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .input-field {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .input-field input {
+            padding: 10px;
+            font-size: 0.9em;
+        }
+
+        .draw-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .draw-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 18px rgba(102, 126, 234, 0.3);
+        }
+
+        .result-number-single {
+            font-size: 4em;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            margin: 20px 0;
+            word-wrap: break-word;
+        }
+
+        .result-numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+            gap: 8px;
+            margin: 15px 0;
+            max-height: 270px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+
+        .number-card {
+            background: #667eea;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: 0.3s;
+            font-size: 0.9em;
+        }
+
+        .btn-sec {
+            background: #eee;
+            color: #333;
+        }
+
+        .btn-pri {
+            background: #667eea;
+            color: white;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            margin-bottom: 10px;
+        }
+
+        .history-name {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1em;
+        }
+
+        .history-date {
+            font-size: 0.75em;
+            color: #999;
+            margin-bottom: 6px;
+        }
+
+        .history-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin: 6px 0;
+        }
+
+        .badge {
+            background: #667eea;
+            color: white;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 0.75em;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.75em;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            background: white;
+        }
+
+        .btn-del {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .clear-all {
+            background: #dc3545;
+            color: white;
+            padding: 8px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            font-size: 0.8em;
+        }
+
+        @media (max-width: 480px) {
+            .login-header, .signup-header {
+                padding: 20px 10px;
+            }
+
+            .login-header h1, .signup-header h1 {
+                font-size: 1.5em;
+            }
+
+            .tab-content {
+                padding: 15px 10px 20px 10px;
+            }
+
+            h1 {
+                font-size: 1.4em;
+            }
+
+            .result-number-single {
+                font-size: 3em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- PÁGINA DE LOGIN -->
+    <div id="page-login" class="page active">
+        <div class="login-header">
+            <div class="login-icon">🎲</div>
+            <h1>Bem-vindo!</h1>
+            <p>Faça login para acessar o sorteador</p>
+        </div>
+        <div class="login-body">
+            <div class="error-message" id="loginError"></div>
+            <div class="success-message" id="loginSuccess"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">✉️</span>
+                        <input type="email" id="loginEmail" placeholder="seu@email.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="loginPassword" placeholder="Digite sua senha" required>
+                        <span class="password-toggle" id="toggleLoginPass">👁️</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Entrar</button>
+            </form>
+            <div class="link-text">
+                Não tem uma conta? <a id="linkToSignup">Cadastre-se</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- PÁGINA DE CADASTRO -->
+    <div id="page-signup" class="page">
+        <div class="signup-header">
+            <div class="signup-icon">🎲</div>
+            <h1>Criar Conta</h1>
+            <p>Cadastre-se para começar a sortear</p>
+        </div>
+        <div class="signup-body">
+            <div class="error-message" id="signupError"></div>
+            <div class="success-message" id="signupSuccess"></div>
+            <form id="signupForm">
+                <div class="form-group">
+                    <label>Nome Completo</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">👤</span>
+                        <input type="text" id="signupName" placeholder="Seu nome completo" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">✉️</span>
+                        <input type="email" id="signupEmail" placeholder="seu@email.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="signupPassword" placeholder="Crie uma senha forte" required>
+                        <span class="password-toggle" id="toggleSignupPass">👁️</span>
+                    </div>
+                    <div class="password-strength">
+                        <div class="password-strength-bar" id="strengthBar"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Confirmar Senha</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="signupConfirm" placeholder="Digite a senha novamente" required>
+                        <span class="password-toggle" id="toggleSignupConfirm">👁️</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Criar Conta</button>
+            </form>
+            <div class="link-text">
+                Já tem uma conta? <a id="linkToLogin">Faça login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- PÁGINA DO SORTEADOR -->
+    <div id="page-sorteador" class="page">
+        <div class="user-info">
+            <div class="user-name" id="userName">Usuário</div>
+            <button class="logout-btn" id="logoutBtn">Sair</button>
+        </div>
+        <div class="tabs">
+            <div class="tab active" data-tab="config">🎲 Sortear</div>
+            <div class="tab" id="tab-result" data-tab="result" style="display:none">🎉 Resultado</div>
+            <div class="tab" data-tab="history">📋 Histórico</div>
+        </div>
+
+        <div class="tab-content">
+            <!-- TELA CONFIG -->
+            <div id="screen-config" class="screen active">
+                <h1>Sorteador de Números</h1>
+                <h2>Dê um nome único e escolha o intervalo.</h2>
+
+                <div class="options-title">Intervalos rápidos:</div>
+                <div class="options">
+                    <button class="option-btn" data-min="1" data-max="100">1 - 100</button>
+                    <button class="option-btn" data-min="1" data-max="1000">1 - 1.000</button>
+                    <button class="option-btn" data-min="1" data-max="10000">1 - 10.000</button>
+                    <button class="option-btn" data-min="1" data-max="1000000">1 - 1.000.000</button>
+                    <button class="option-btn" data-min="1" data-max="100000000">1 - 100.000.000</button>
+                </div>
+
+                <div class="custom-range">
+                    <div class="input-group">
+                        <div class="input-field">
+                            <label>Nome do Sorteio (Obrigatório e Único)</label>
+                            <input type="text" id="drawName" placeholder="Ex: Sorteio da Rifa">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <div class="input-field">
+                            <label>Mínimo</label>
+                            <input type="number" id="minNum" value="1">
+                        </div>
+                        <div class="input-field">
+                            <label>Máximo</label>
+                            <input type="number" id="maxNum" value="100">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <div class="input-field">
+                            <label>Quantidade</label>
+                            <input type="number" id="quantity" value="1">
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; font-size:0.85em;">
+                        <input type="checkbox" id="allowRepeat">
+                        <label for="allowRepeat" style="margin:0">Permitir repetidos</label>
+                    </div>
+                </div>
+
+                <button class="draw-btn" id="drawBtn">🎯 SORTEAR AGORA</button>
+            </div>
+
+            <!-- TELA RESULTADO -->
+            <div id="screen-result" class="screen">
+                <h1 id="res-title">Resultado</h1>
+                <div id="res-info" style="color:#666; margin-bottom:10px; text-align:center; font-size:0.9em;"></div>
+                <div id="res-display"></div>
+                <div class="action-buttons">
+                    <button class="btn btn-sec" id="newDrawBtn">Novo Sorteio</button>
+                    <button class="btn btn-pri" id="copyBtn">Copiar Números</button>
+                </div>
+            </div>
+
+            <!-- TELA HISTÓRICO -->
+            <div id="screen-history" class="screen">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <h1>Histórico</h1>
+                    <button class="clear-all" id="btn-clear-all" style="display:none">Limpar Tudo</button>
+                </div>
+                <div id="history-list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    'use strict';
+
+    let history = [];
+    let lastNumbers = [];
+    let currentUser = null;
+
+    // INICIALIZAÇÃO
+    document.addEventListener('DOMContentLoaded', function() {
+        checkAuth();
+        setupEventListeners();
+    });
+
+    function setupEventListeners() {
+        // Links de navegação
+        document.getElementById('linkToSignup').addEventListener('click', function(e) {
+            e.preventDefault();
+            showPage('signup');
+        });
+
+        document.getElementById('linkToLogin').addEventListener('click', function(e) {
+            e.preventDefault();
+            showPage('login');
+        });
+
+        // Formulários
+        document.getElementById('loginForm').addEventListener('submit', handleLogin);
+        document.getElementById('signupForm').addEventListener('submit', handleSignup);
+
+        // Toggle de senha
+        document.getElementById('toggleLoginPass').addEventListener('click', function() {
+            togglePassword('loginPassword', this);
+        });
+        document.getElementById('toggleSignupPass').addEventListener('click', function() {
+            togglePassword('signupPassword', this);
+        });
+        document.getElementById('toggleSignupConfirm').addEventListener('click', function() {
+            togglePassword('signupConfirm', this);
+        });
+
+        // Força da senha
+        document.getElementById('signupPassword').addEventListener('input', checkPasswordStrength);
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+
+        // Tabs do sorteador
+        document.querySelectorAll('.tab').forEach(function(tab) {
+            tab.addEventListener('click', function() {
+                const tabName = this.getAttribute('data-tab');
+                if (tabName) showTab(tabName);
+            });
+        });
+
+        // Botões de intervalo rápido
+        document.querySelectorAll('.option-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                const min = this.getAttribute('data-min');
+                const max = this.getAttribute('data-max');
+                setRange(min, max);
+            });
+        });
+
+        // Botão de sortear
+        document.getElementById('drawBtn').addEventListener('click', executeDraw);
+
+        // Botões da tela de resultado
+        document.getElementById('newDrawBtn').addEventListener('click', function() {
+            showTab('config');
+        });
+        document.getElementById('copyBtn').addEventListener('click', copyToClipboard);
+
+        // Limpar histórico
+        document.getElementById('btn-clear-all').addEventListener('click', clearAllHistory);
+    }
+
+    function checkAuth() {
+        const user = localStorage.getItem('currentUser');
+        if (user) {
+            currentUser = user;
+            const userData = JSON.parse(localStorage.getItem('user_' + user));
+            if (userData) {
+                document.getElementById('userName').textContent = userData.name;
+                loadUserHistory();
+                showPage('sorteador');
+            } else {
+                localStorage.removeItem('currentUser');
+                showPage('login');
+            }
+        } else {
+            showPage('login');
+        }
+    }
+
+    function showPage(page) {
+        document.querySelectorAll('.page').forEach(function(p) {
+            p.classList.remove('active');
+        });
+        document.getElementById('page-' + page).classList.add('active');
+    }
+
+    function togglePassword(inputId, toggleElement) {
+        const input = document.getElementById(inputId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            toggleElement.textContent = '🙈';
+        } else {
+            input.type = 'password';
+            toggleElement.textContent = '👁️';
+        }
+    }
+
+    function showMessage(type, id, message) {
+        const el = document.getElementById(id);
+        el.textContent = message;
+        el.style.display = 'block';
+        setTimeout(function() {
+            el.style.display = 'none';
+        }, 4000);
+    }
+
+    function handleLogin(event) {
+        event.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+
+        const userData = localStorage.getItem('user_' + email);
+        if (!userData) {
+            showMessage('error', 'loginError', 'Usuário não encontrado.');
+            return;
+        }
+
+        const user = JSON.parse(userData);
+        if (user.password !== password) {
+            showMessage('error', 'loginError', 'Senha incorreta.');
+            return;
+        }
+
+        localStorage.setItem('currentUser', email);
+        currentUser = email;
+        document.getElementById('userName').textContent = user.name;
+        loadUserHistory();
+        showMessage('success', 'loginSuccess', 'Login realizado! Redirecionando...');
+        setTimeout(function() {
+            showPage('sorteador');
+        }, 800);
+    }
+
+    function handleSignup(event) {
+        event.preventDefault();
+        const name = document.getElementById('signupName').value.trim();
+        const email = document.getElementById('signupEmail').value.trim();
+        const password = document.getElementById('signupPassword').value;
+        const confirm = document.getElementById('signupConfirm').value;
+
+        if (name.length < 3) {
+            showMessage('error', 'signupError', 'Nome deve ter pelo menos 3 caracteres.');
+            return;
+        }
+
+        if (password.length < 6) {
+            showMessage('error', 'signupError', 'Senha deve ter pelo menos 6 caracteres.');
+            return;
+        }
+
+        if (password !== confirm) {
+            showMessage('error', 'signupError', 'As senhas não coincidem.');
+            return;
+        }
+
+        if (localStorage.getItem('user_' + email)) {
+            showMessage('error', 'signupError', 'Este email já está cadastrado.');
+            return;
+        }
+
+        const userData = { name: name, email: email, password: password, createdAt: new Date().toISOString() };
+        localStorage.setItem('user_' + email, JSON.stringify(userData));
+        localStorage.setItem('currentUser', email);
+        currentUser = email;
+        document.getElementById('userName').textContent = name;
+        loadUserHistory();
+        showMessage('success', 'signupSuccess', 'Conta criada! Redirecionando...');
+        setTimeout(function() {
+            showPage('sorteador');
+        }, 800);
+    }
+
+    function checkPasswordStrength() {
+        const password = document.getElementById('signupPassword').value;
+        const bar = document.getElementById('strengthBar');
+        let strength = 0;
+        if (password.length >= 6) strength++;
+        if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+        if (password.match(/[0-9]/)) strength++;
+        bar.className = 'password-strength-bar';
+        if (strength <= 1) bar.classList.add('strength-weak');
+        else if (strength === 2) bar.classList.add('strength-medium');
+        else bar.classList.add('strength-strong');
+    }
+
+    function logout() {
+        if (confirm('Deseja realmente sair?')) {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            history = [];
+            showPage('login');
+        }
+    }
+
+    function showTab(name) {
+        document.querySelectorAll('.screen').forEach(function(s) {
+            s.classList.remove('active');
+        });
+        document.getElementById('screen-' + name).classList.add('active');
+
+        document.querySelectorAll('.tab').forEach(function(t) {
+            t.classList.remove('active');
+        });
+        document.querySelectorAll('.tab').forEach(function(t) {
+            if (t.getAttribute('data-tab') === name) {
+                t.classList.add('active');
+            }
+        });
+
+        if (name === 'history') renderHistory();
+    }
+
+    function setRange(min, max) {
+        document.getElementById('minNum').value = min;
+        document.getElementById('maxNum').value = max;
+    }
+
+    function executeDraw() {
+        const name = document.getElementById('drawName').value.trim();
+        const min = parseInt(document.getElementById('minNum').value);
+        const max = parseInt(document.getElementById('maxNum').value);
+        const qty = parseInt(document.getElementById('quantity').value);
+        const repeat = document.getElementById('allowRepeat').checked;
+
+        if (!name) {
+            alert("Por favor, dê um nome ao sorteio.");
+            return;
+        }
+
+        const exists = history.some(function(h) {
+            return h.name.toLowerCase() === name.toLowerCase();
+        });
+        if (exists) {
+            alert("Este nome já foi usado. Escolha outro.");
+            return;
+        }
+
+        if (isNaN(min) || isNaN(max) || isNaN(qty)) {
+            alert("Preencha os números corretamente.");
+            return;
+        }
+
+        if (min >= max) {
+            alert("O mínimo deve ser menor que o máximo.");
+            return;
+        }
+
+        if (max > 100000000) {
+            alert("O valor máximo permitido é 100.000.000.");
+            return;
+        }
+
+        if (qty <= 0) {
+            alert("A quantidade deve ser maior que zero.");
+            return;
+        }
+
+        if (!repeat && qty > (max - min + 1)) {
+            alert("Quantidade maior que o intervalo.");
+            return;
+        }
+
+        if (!repeat && (max - min + 1) > 1000000 && qty > 10000) {
+            if (!confirm("Esse sorteio pode ser demorado devido ao tamanho do intervalo sem repetição. Deseja continuar?")) {
+                return;
+            }
+        }
+
+        let results = [];
+        if (repeat) {
+            for (let i = 0; i < qty; i++) {
+                results.push(Math.floor(Math.random() * (max - min + 1)) + min);
+            }
+        } else {
+            if ((max - min + 1) > 1000000) {
+                let set = new Set();
+                while (set.size < qty) {
+                    set.add(Math.floor(Math.random() * (max - min + 1)) + min);
+                }
+                results = Array.from(set);
+            } else {
+                let pool = [];
+                for (let i = min; i <= max; i++) pool.push(i);
+                for (let i = 0; i < qty; i++) {
+                    const idx = Math.floor(Math.random() * pool.length);
+                    results.push(pool.splice(idx, 1)[0]);
+                }
+            }
+        }
+
+        lastNumbers = results;
+        saveToHistory(name, results, min, max, qty, repeat);
+        displayResult(name, results, min, max);
+    }
+
+    function saveToHistory(name, numbers, min, max, qty, repeat) {
+        const item = {
+            id: Date.now(),
+            name: name,
+            numbers: numbers,
+            date: new Date().toLocaleString('pt-BR'),
+            details: min.toLocaleString() + ' - ' + max.toLocaleString() + ' | Qtd: ' + qty + ' | Repetir: ' + (repeat ? 'Sim' : 'Não')
+        };
+        history.unshift(item);
+        saveUserHistory();
+    }
+
+    function displayResult(name, numbers, min, max) {
+        document.getElementById('tab-result').style.display = 'block';
+        showTab('result');
+        document.getElementById('res-title').innerText = "🎉 " + name;
+        document.getElementById('res-info').innerText = 'Intervalo: ' + min.toLocaleString() + ' a ' + max.toLocaleString();
+
+        const display = document.getElementById('res-display');
+        if (numbers.length === 1) {
+            display.innerHTML = '<div class="result-number-single">' + numbers[0].toLocaleString() + '</div>';
+        } else {
+            let html = '<div class="result-numbers-grid">';
+            numbers.forEach(function(n) {
+                html += '<div class="number-card">' + n.toLocaleString() + '</div>';
+            });
+            html += '</div>';
+            display.innerHTML = html;
+        }
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('history-list');
+        const clearBtn = document.getElementById('btn-clear-all');
+
+        if (history.length === 0) {
+            list.innerHTML = "<p style='text-align:center; color:#999; font-size:0.9em;'>Nenhum sorteio no histórico.</p>";
+            clearBtn.style.display = 'none';
+            return;
+        }
+
+        clearBtn.style.display = 'block';
+        let html = '';
+        history.forEach(function(h) {
+            html += '<div class="history-item">';
+            html += '<div class="history-name">' + h.name + '</div>';
+            html += '<div class="history-date">' + h.date + ' - ' + h.details + '</div>';
+            html += '<div class="history-badges">';
+            const displayNums = h.numbers.slice(0, 50);
+            displayNums.forEach(function(n) {
+                html += '<span class="badge">' + n.toLocaleString() + '</span>';
+            });
+            if (h.numbers.length > 50) {
+                html += '<span class="badge">...</span>';
+            }
+            html += '</div>';
+            html += '<div class="history-actions">';
+            html += '<button class="btn-sm" onclick="window.copySpecific(\'' + h.numbers.join(', ') + '\')">Copiar</button>';
+            html += '<button class="btn-sm btn-del" onclick="window.deleteItem(' + h.id + ')">Excluir</button>';
+            html += '</div>';
+            html += '</div>';
+        });
+        list.innerHTML = html;
+    }
+
+    function copyToClipboard() {
+        if (!lastNumbers || lastNumbers.length === 0) {
+            alert("Nenhum número para copiar.");
+            return;
+        }
+        const text = lastNumbers.join(', ');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function() {
+                alert("Números copiados!");
+            }).catch(function() {
+                fallbackCopy(text);
+            });
+        } else {
+            fallbackCopy(text);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            alert("Números copiados!");
+        } catch (err) {
+            alert("Não foi possível copiar. Copie manualmente: " + text);
+        }
+        document.body.removeChild(textarea);
+    }
+
+    window.copySpecific = function(txt) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function() {
+                alert("Copiado!");
+            }).catch(function() {
+                fallbackCopy(txt);
+            });
+        } else {
+            fallbackCopy(txt);
+        }
+    };
+
+    window.deleteItem = function(id) {
+        if (confirm("Excluir este sorteio?")) {
+            history = history.filter(function(h) {
+                return h.id !== id;
+            });
+            saveUserHistory();
+            renderHistory();
+        }
+    };
+
+    function clearAllHistory() {
+        if (confirm("Limpar todo o histórico?")) {
+            history = [];
+            saveUserHistory();
+            renderHistory();
+        }
+    }
+
+    function saveUserHistory() {
+        if (currentUser) {
+            localStorage.setItem('history_' + currentUser, JSON.stringify(history));
+        }
+    }
+
+    function loadUserHistory() {
+        if (currentUser) {
+            const saved = localStorage.getItem('history_' + currentUser);
+            history = saved ? JSON.parse(saved) : [];
+        }
+    }
+})();
+</script>
+
+</body>
+</html>
